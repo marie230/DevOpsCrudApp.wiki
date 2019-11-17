@@ -23,19 +23,27 @@ Als System zur Verwaltung von Versionen wird **GitHub** verwendet, welches koste
 ## CI/CD System
 
 Für die Automatisierung und die kontinuierliche Integration wird **Jenkins** verwendet. Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
-Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die Stages Checkout, Install, TSLint, Test, Build, Deploy und Done ausgeführt. Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. Bei einem erfolgreichen Durchlauf der jeweiligen Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
+Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt. (Änderungen vorbehalten) Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. Bei einem erfolgreichen Durchlauf der jeweiligen Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 
 ## Umgebungen
 
 Der Jenkins läuft in einer Virtuellen Maschine (VM) von **Virtual Box**. Die Zielumgebung liegt in einer weiteren Virtual Box VM. Beide VMs werden initial über **Vagrant** gestartet. Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.
-Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.
-
+Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
+Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.  
+Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite verwendet für den Backend-Standort einen umgekehrten Proxy und erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
+Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen NGINX Containern. 
 
 ## Monitoring
 TODO - Prometheus & Grafana
 
 ## Gründe für die Technologiewahl
-
-* GitHub:
-* Jenkins: 
-* TODO
+* **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
+* **MEAN-Anwendung:** Da ich als Entwicklerin mit dem Fokus auf Frontend sowohl auf der Arbeit als Werkstudentin, als auch in der Universität bereits viel Erfahrung mit Angular gesammelt habe, habe ich mich für dieses Framework entschieden. Auch mit dem MEAN-Stack habe ich schon viele Erfahrungen gesammelt, daher erwies sich diese Form der Anwendung als geeignet.
+* **GitHub:** Die Wahl viel auf GitHub, da ich den kostenlosen Studentenaccount und bereits viel Erfahrung mit dem SCM-Tool besitze.
+* **Jenkins:** In meiner Arbeit als Werkstudentin wird Jenkins als CI/CD Tool verwendet, daher fande ich es sehr interessant, diesen selbst zu verwenden. 
+* **Ansible**: Ansible kenne ich durch die DevOps Vorlesung und fande die Technologie sehr interessant und nützlich für die Umsetzung mit VMs als Zielumgebung.
+* **Virtual Box**: Virtual Box VMs kenne ich bereits aus dem Modul Software Engineering im Masterstudium, daher kann ich dadurch mit einer bekannten Technologie arbeiten.
+* **Vagrant**: Auch Vagrant kenne ich bereits aus dem Modul Software Engineering im Masterstudium, daher kann ich auch hier mit einer bekannten Technologie arbeiten.
+* **PM2**: Da ich Express für das Backend verwende, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können damit Prozesse im Hintergrund ablaufen.
+* **NGINX**: Auch NGINX kenne ich bereits aus dem Modul Software Engineering im Masterstudium, daher kann ich auch hier mit einer bekannten Technologie arbeiten.
+* **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeitbasierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet
