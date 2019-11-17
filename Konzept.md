@@ -4,7 +4,7 @@ Im Folgenden wird das Konzept für die Semesteraufgabe des Moduls DevOps im Mast
 Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendung zu demonstrieren. Dies wird über 4 virtuelle Maschinen (VMs), die auf dem Hostsystem ausgeführt werden, realisiert. Alle 4 VMs laufen mit dem Betriebssystem Linux Ubuntu 18.04 LTS. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde im Vorfeld getestet.  
 Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Prozess benötigt werden, beschrieben.
 
-## Struktur und Aufbau
+## Struktur Übersicht
 
 In der folgenden Abbildung ist die Struktur des Ablaufs des Deploymentprozesses dargestellt.  
 Der genaue Ablauf ist im Abschnitt [Deployment Ablauf](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept#deployment-ablauf) nochmal im Detail beschrieben.
