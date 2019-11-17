@@ -29,8 +29,7 @@ Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen P
 ### Zielumgebung
 
 Die Zielumgebung liegt in einer weiteren VirtualBox VM. Auch diese VM wird initial über Vagrant gestartet und provisioniert. 
-
-Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen NGINX / Docker Containern. 
+Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen  Docker Containern. 
 
 ### Monitoring
 Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden. 
@@ -47,7 +46,7 @@ Sowohl für den *development*- als auch für den *master*-Branch der Anwendung w
 
 ### Umgebungen
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
-Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert.
+Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB und Docker installiert bzw. konfiguriert.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
