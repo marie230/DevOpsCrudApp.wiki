@@ -8,7 +8,7 @@ Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendun
 draw.io svg der Struktur der Anwendung
 Architektur der gesamten Infrastruktur
 
-Insgesamt werden 4 VirtualBox VMs verwendet. Da der verwendete PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde bereits getestet.
+Insgesamt wird die Aufgabe mit 4 VirtualBox VMs realisiert. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde im Vorfeld getestet.
 
 ## Komponenten
 
@@ -27,10 +27,13 @@ Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den 
 
 Für die Automatisierung und die kontinuierliche Integration wird **Jenkins** verwendet. Der Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
 Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.
+Bei einer erfolgreichen Jenkins Pipeline, wird das erzeugte Zip-Archiv der Anwendung über Ansible in die entsprechenden Zielumgebung transferiert, entpackt und die Anwendung gestartet.
 
 ### Zielumgebung
 
-Die Zielumgebungen, also die Entwicklungs- und Produktions-Umgebung, liegen jeweils in einer eigenen **VirtualBox** VM. Auch diese VMs werden initial über **Vagrant** provisioniert und gestartet. 
+Die Zielumgebungen, also die Entwicklungs- und Produktions-Umgebung, liegen jeweils in einer eigenen **VirtualBox** VM. Auch diese VMs werden initial über **Vagrant** provisioniert und gestartet.  
+Auf der VM der jeweiligen Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.
+Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
 
 ### Monitoring
 Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden. 
@@ -38,17 +41,26 @@ Das Monitoring liegt in einer weiteren VirtualBox VM.
 
 ## Deployment Ablauf 
 
-### GitHub
-Für das Bereitstellen in der Entwicklungsumgebung wird der *development*-Branch und für das Bereitstellen in der Produktionsumgebung der *master*-Branch verwendet.
+### Setup
+Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können.  
+Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben.
 
-### Jenkins
+### 1. Starten der VMs 
+Im ersten Schritt werden die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung initial über Vagrant gestartet. Bei der Jenkins-VM erfolgt ein Login mit den User-Daten.
+
+### 2. GitHub Änderungen in die Entwicklungs- oder Produktionsumgebung pushen
+Wird der Source Code verändert, kann dieser für das Bereitstellen in der Entwicklungsumgebung in den *development*-Branch und für das Bereitstellen in der Produktionsumgebung in den *master*-Branch gepusht werden.  
+
+### 3. Build & Test über Jenkins
 Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
-Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt. (Änderungen vorbehalten) Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. Bei einem erfolgreichen Durchlauf der jeweiligen Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
+Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt.  Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
 
-### Umgebungen
+### 4. Deployment über Ansible
+Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
-Auf der VM der jeweiligen Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.
-Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
+
+### 5. Monitoring
+Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus Alertmanager an den Benutzer versendet.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
@@ -60,4 +72,4 @@ Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem 
 * **Vagrant**: Auch Vagrant ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können damit Prozesse im Hintergrund ablaufen.
 * **NGINX**: Auch NGINX ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeitbasierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet.
+* **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeit-basierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet.
