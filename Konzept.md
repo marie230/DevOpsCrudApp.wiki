@@ -13,7 +13,7 @@ Architektur der gesamten Infrastruktur
 
 ### Anwendung
 
-Die für die Aufgabe verwendete Anwendung wird speziell für die Semesteraufgabe entwickelt und ist unter [https://github.com/marie230/DevOpsCrudApp](https://github.com/marie230/DevOpsCrudApp) erreichbar. Es handelt sich um eine *Web-Anwendung* in der Client-Server Architektur mit dem **MEAN-Stack**. MEAN steht dabei für **MongoDB**, **ExpressJS**, **Angular** und **NodeJS**.  
+Die für die Aufgabe verwendete Anwendung wird speziell für die Semesteraufgabe entwickelt. Es handelt sich um eine *Web-Anwendung* in der Client-Server Architektur mit dem **MEAN-Stack**. MEAN steht dabei für **MongoDB**, **ExpressJS**, **Angular** und **NodeJS**.  
 Der Client, also das Frontend der Applikation, wird mit dem Framework Angular in der Programmiersprache **TypeScript** umgesetzt. Die User Interface-Gestaltung wird mit Angular Material realisiert.  
 Der Server, also das Backend der Anwendung, wird mit ExpressJS, ebenfalls in TypeScript, entwickelt. Als Persistenz-Ebene wird die schemalose MongoDB Datenbank verwendet, welche eine schnelle und horizontale Skalierung ermöglicht. NodeJS wird als serverseitige Laufzeitumgebung verwendet.  
 Die Kommunikation zwischen Client und Server wird über eine REST-Schnittstelle realisiert. Daten werden im JSON-Format gesendet und empfangen. Dabei werden Einträge in der MongoDB über CRUD-Operationen verändert und in der Angular-Anwendung angezeigt. Dafür wird ein minimalistisches User Interface umgesetzt, in welchem die über eine Tabelle angezeigten Daten hinzugefügt, bearbeitet und gelöscht werden können.
@@ -24,7 +24,7 @@ Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den 
 
 ### CI/CD System
 
-Für die Automatisierung wird **Jenkins** verwendet. Der Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
+Für die Automatisierung wird **Jenkins** verwendet. Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
 Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.  
 Bei einer erfolgreichen Jenkins Pipeline, wird das erzeugte Zip-Archiv der Anwendung über **Ansible** in die entsprechende Zielumgebung bereitgestellt und damit transferiert, entpackt sowie gestartet.
 
@@ -35,7 +35,7 @@ Auf der VM der jeweiligen Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGI
 Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
 
 ### Monitoring
-Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden. 
+Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden.  
 Das Monitoring liegt in einer weiteren VirtualBox VM.
 
 ## Deployment Ablauf 
@@ -45,30 +45,30 @@ Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendete
 Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben.
 
 ### 1. Starten der VMs 
-Im ersten Schritt werden die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung initial über Vagrant gestartet. Bei der Jenkins-VM erfolgt ein Login mit den User-Daten.
+Im ersten Schritt werden die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung initial über Vagrant gestartet. 
 
-### 2. GitHub Änderungen in die Entwicklungs- oder Produktionsumgebung pushen
+### 2. Änderungen über GitHub in die Entwicklungs- oder Produktionsumgebung pushen
 Wird der Source Code verändert, kann dieser für das Bereitstellen in der Entwicklungsumgebung in den *development*-Branch und für das Bereitstellen in der Produktionsumgebung in den *master*-Branch gepusht werden.  
 
 ### 3. Build & Test über Jenkins
 Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
-Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt.  Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
+Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt.  Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- oder Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
 
 ### 4. Deployment über Ansible
 Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
 
 ### 5. Monitoring
-Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus Alertmanager an den Benutzer versendet.
+Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus-Alertmanager an den Benutzer versendet.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
 * **MEAN-Anwendung:** Da sowohl in der Arbeit als Werkstudentin im Frontend Bereich, als auch in der Universität bereits viel Erfahrung mit Angular gesammelt wurde, fiel die Entscheidung auf dieses Framework. Da auch bereits mit dem MEAN-Stack erfolgreich gearbeitet wurde, erwies sich diese Form der Anwendung ebenfalls als geeignet.
 * **GitHub:** Die Wahl viel auf GitHub, da der der kostenlose Studentenaccount verwendetet werden kann und bereits viel Erfahrung mit dem SCM-Tool vorhanden ist.
-* **Jenkins:** Auf der Werkstudenten-Arbeitsstelle wird Jenkins als CI/CD Tool verwendet, daher besteht hier die ideale Möglichkeit dafür, die Funktionalitäten von Jenkis selbst zu konfigurieren und besser kennen zulernen.
+* **Jenkins:** Auf der Werkstudenten-Arbeitsstelle wird Jenkins als CI/CD Tool verwendet, daher besteht hier die ideale Möglichkeit dafür, die Funktionalitäten von Jenkis selbst zu konfigurieren und besser kennenzulernen.
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
 * **Virtual Box**: Virtual Box VMs sind bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Vagrant**: Auch Vagrant ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können damit Prozesse im Hintergrund ablaufen.
+* **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können durch PM2 die relevanten Prozesse im Hintergrund ablaufen.
 * **NGINX**: Auch NGINX ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeit-basierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet.
+* **Prometheus & Grafana**: Über Prometheus & Grafana können Metriken und  zeit-basierte Daten sowie die Performance der Umgebungen optimal dargestellt werden, daher erweist sich dieses Tool für das Monitoring als geeignet.
