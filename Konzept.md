@@ -6,8 +6,11 @@ Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Pro
 
 ## Struktur und Aufbau
 
-draw.io svg der Struktur der Anwendung
-Architektur der gesamten Infrastruktur
+In der folgenden Abbildung ist die Struktur des Ablaufs des Deploymentprozesses dargestellt.  
+Der genaue Ablauf ist im Abschnitt [Deployment Ablauf](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept#deployment-ablauf) nochmal im Detail beschrieben.
+
+<br>
+[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf.jpg|alt=Struktur&Ablauf]]
 
 ## Komponenten
 
