@@ -66,7 +66,7 @@ Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
 * **MEAN-Anwendung:** Da sowohl in der Arbeit als Werkstudentin im Frontend Bereich als auch in der Universität bereits viel Erfahrung mit Angular gesammelt wurde, fiel die Entscheidung auf dieses Framework. Da auch bereits mit dem MEAN-Stack erfolgreich gearbeitet wurde, erwies sich diese Form der Anwendung ebenfalls als geeignet.
-* **GitHub:** Die Wahl viel auf GitHub, da der der kostenlose Studentenaccount verwendetet werden kann und bereits viel Erfahrung mit dem SCM-Tool vorhanden ist.
+* **GitHub:** Die Wahl fiel auf GitHub, da der der kostenlose Studentenaccount verwendetet werden kann und bereits viel Erfahrung mit dem SCM-Tool vorhanden ist.
 * **Jenkins:** Auf der Werkstudenten-Arbeitsstelle wird Jenkins als CI/CD Tool verwendet, daher besteht hier die ideale Möglichkeit dafür, die Funktionalitäten von Jenkis selbst zu konfigurieren und besser kennenzulernen.
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
 * **Virtual Box**: Virtual Box VMs sind bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
