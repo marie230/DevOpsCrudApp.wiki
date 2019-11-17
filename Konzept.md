@@ -1,14 +1,13 @@
 # Konzept der Semesteraufgabe
 
 Im Folgenden wird das Konzept für die Semesteraufgabe des Moduls DevOps im Masterstudiengang Medieninformatik an der Beuth Hochschule für Technik Berlin erläutert. 
-Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendung zu demonstrieren. Dies wird über 2 virtuelle Maschinen (VMs), die auf dem Hostsystem ausgeführt werden, realisiert. Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Prozess benötigt werden, beschrieben.
+Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendung zu demonstrieren. Dies wird über 4 virtuelle Maschinen (VMs), die auf dem Hostsystem ausgeführt werden, realisiert. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde im Vorfeld getestet.  
+Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Prozess benötigt werden, beschrieben.
 
 ## Struktur und Aufbau
 
 draw.io svg der Struktur der Anwendung
 Architektur der gesamten Infrastruktur
-
-Insgesamt wird die Aufgabe mit 4 VirtualBox VMs realisiert. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde im Vorfeld getestet.
 
 ## Komponenten
 
