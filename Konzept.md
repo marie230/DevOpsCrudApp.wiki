@@ -47,8 +47,7 @@ Sowohl für den *development*- als auch für den *master*-Branch der Anwendung w
 
 ### Umgebungen
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
-Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.  
-Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und  verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
+Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
@@ -58,6 +57,5 @@ Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem 
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
 * **Virtual Box**: Virtual Box VMs sind bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Vagrant**: Auch Vagrant ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **PM2**: Da ich Express für das Backend verwende, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können damit Prozesse im Hintergrund ablaufen.
-* **NGINX**: Auch NGINX kenne ich bereits aus dem Modul Software Engineering im Masterstudium, daher kann ich dadurch mit einer bekannten Technologie arbeiten und mein Wissen zu dieser vertiefen.
+* **Docker**: Docker ist bereits aus den Modulen Software Engineering und Enterprise Data Management im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeitbasierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet.
