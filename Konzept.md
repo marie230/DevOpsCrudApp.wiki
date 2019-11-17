@@ -24,8 +24,8 @@ Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den 
 
 ### CI/CD System
 
-Für die Automatisierung und die kontinuierliche Integration wird **Jenkins** verwendet. Der Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
-Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.
+Für die Automatisierung wird **Jenkins** verwendet. Der Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
+Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.  
 Bei einer erfolgreichen Jenkins Pipeline, wird das erzeugte Zip-Archiv der Anwendung über **Ansible** in die entsprechenden Zielumgebung transferiert, entpackt und die Anwendung gestartet.
 
 ### Zielumgebung
