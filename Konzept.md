@@ -7,10 +7,10 @@ Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Pro
 ## Struktur und Aufbau
 
 In der folgenden Abbildung ist die Struktur des Ablaufs des Deploymentprozesses dargestellt.  
-Der genaue Ablauf ist im Abschnitt [Deployment Ablauf](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept#deployment-ablauf2) nochmal im Detail beschrieben.
+Der genaue Ablauf ist im Abschnitt [Deployment Ablauf](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept#deployment-ablauf) nochmal im Detail beschrieben.
 
 <br>
-[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf.jpg|alt=Struktur&Ablauf]]
+[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf2.jpg|alt=Struktur&Ablauf]]
 
 ## Komponenten
 
