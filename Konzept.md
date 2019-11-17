@@ -24,7 +24,7 @@ Die Kommunikation zwischen Client und Server wird über eine REST-Schnittstelle 
 
 ### Versionsverwaltung
 
-Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den Source Code von Projekten hostet. Über GitHub ist der gesamte Entwicklungsprozess der MEAN-Anwendung inklusive sämtlicher Versionen, Änderungen am Quelltext jederzeit transparent und anschaulich nachvollziehbar. 
+Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den Source Code von Projekten hostet. Über GitHub ist der gesamte Entwicklungsprozess der MEAN-Anwendung inklusive sämtlicher Versionen sowie Änderungen am Quelltext jederzeit transparent und anschaulich nachvollziehbar. 
 
 ### CI/CD System
 
