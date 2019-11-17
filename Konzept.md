@@ -6,8 +6,7 @@ Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Pro
 
 ## Struktur und Aufbau
 
-draw.io svg der Struktur der Anwendung
-Architektur der gesamten Infrastruktur
+[[[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf.jpg|alt=octocat]]]]
 
 ## Komponenten
 
