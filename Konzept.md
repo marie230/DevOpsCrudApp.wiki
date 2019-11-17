@@ -14,8 +14,9 @@ Architektur der gesamten Infrastruktur
 ### Anwendung
 
 Die für die Aufgabe verwendete Anwendung wird speziell für die Semesteraufgabe entwickelt. Es handelt sich um eine *Web-Anwendung* in der Client-Server Architektur mit dem **MEAN-Stack**. MEAN steht dabei für **MongoDB**, **ExpressJS**, **Angular** und **NodeJS**.  
-Der Client, also das Frontend der Applikation, wird mit dem Framework Angular in der Programmiersprache **TypeScript** umgesetzt. Die User Interface-Gestaltung wird mit Angular Material realisiert.  
+Der Client, also das Frontend der Applikation, wird mit dem Framework Angular in der Programmiersprache **TypeScript** umgesetzt. Die User Interface-Gestaltung wird mit Angular Material realisiert. 
 Der Server, also das Backend der Anwendung, wird mit ExpressJS, ebenfalls in TypeScript, entwickelt. Als Persistenz-Ebene wird die schemalose MongoDB Datenbank verwendet, welche eine schnelle und horizontale Skalierung ermöglicht. NodeJS wird als serverseitige Laufzeitumgebung verwendet.  
+Für Unit-Tests werden sowohl für das Frontend als auch für das Backend das in Angular integrierte Test-Framework **Jasmine** verwendet, wobei die Tests über den **Karma** Test Runner ausgeführt werden.
 Die Kommunikation zwischen Client und Server wird über eine REST-Schnittstelle realisiert. Daten werden im JSON-Format gesendet und empfangen. Dabei werden Einträge in der MongoDB über CRUD-Operationen verändert und in der Angular-Anwendung angezeigt. Dafür wird ein minimalistisches User Interface umgesetzt, in welchem die über eine Tabelle angezeigten Daten hinzugefügt, bearbeitet und gelöscht werden können.
 
 ### Versionsverwaltung
@@ -42,7 +43,7 @@ Das Monitoring liegt in einer weiteren VirtualBox VM.
 
 ### Setup
 Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können.  
-Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben.
+Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben und und anschließend in einem Branch mit dem Befehl *npm install* die benötigten Abhängigkeiten installieren.
 
 ### 1. Starten der VMs 
 Im ersten Schritt werden die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung initial über Vagrant gestartet. 
@@ -58,12 +59,12 @@ Sowohl für den *development*- als auch für den *master*-Branch der Anwendung w
 Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
 
-### 5. Monitoring
+### 5. Monitoring mit Prometheus und Grafana
 Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus-Alertmanager an den Benutzer versendet.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
-* **MEAN-Anwendung:** Da sowohl in der Arbeit als Werkstudentin im Frontend Bereich, als auch in der Universität bereits viel Erfahrung mit Angular gesammelt wurde, fiel die Entscheidung auf dieses Framework. Da auch bereits mit dem MEAN-Stack erfolgreich gearbeitet wurde, erwies sich diese Form der Anwendung ebenfalls als geeignet.
+* **MEAN-Anwendung:** Da sowohl in der Arbeit als Werkstudentin im Frontend Bereich als auch in der Universität bereits viel Erfahrung mit Angular gesammelt wurde, fiel die Entscheidung auf dieses Framework. Da auch bereits mit dem MEAN-Stack erfolgreich gearbeitet wurde, erwies sich diese Form der Anwendung ebenfalls als geeignet.
 * **GitHub:** Die Wahl viel auf GitHub, da der der kostenlose Studentenaccount verwendetet werden kann und bereits viel Erfahrung mit dem SCM-Tool vorhanden ist.
 * **Jenkins:** Auf der Werkstudenten-Arbeitsstelle wird Jenkins als CI/CD Tool verwendet, daher besteht hier die ideale Möglichkeit dafür, die Funktionalitäten von Jenkis selbst zu konfigurieren und besser kennenzulernen.
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
