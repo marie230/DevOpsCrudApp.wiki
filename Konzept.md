@@ -19,19 +19,17 @@ Die Kommunikation zwischen Client und Server wird über eine REST-Schnittstelle 
 
 ### Versionsverwaltung
 
-Als System zur Verwaltung von Versionen wird **GitHub** verwendet, welches kostenlos den Source Code von Projekten hostet. Über GitHub ist der gesamte Entwicklungsprozess der Anwendung inklusive sämtlicher Versionen, Änderungen am Quelltext jederzeit transparent und anschaulich nachvollziehbar. 
+Als Versionsverwaltungs-System wird **GitHub** verwendet, welches kostenlos den Source Code von Projekten hostet. Über GitHub ist der gesamte Entwicklungsprozess der MEAN-Anwendung inklusive sämtlicher Versionen, Änderungen am Quelltext jederzeit transparent und anschaulich nachvollziehbar. 
 
 ### CI/CD System
 
-Für die Automatisierung und die kontinuierliche Integration wird **Jenkins** verwendet. Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
-Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt. (Änderungen vorbehalten) Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. Bei einem erfolgreichen Durchlauf der jeweiligen Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
+Für die Automatisierung und die kontinuierliche Integration wird **Jenkins** verwendet. Der Jenkins läuft lokal in einer Virtuellen Maschine (VM) von **VirtualBox**, welche über **Vagrant** initial gestartet und provisioniert wird.  
+Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.
 
-### Umgebungen
+### Zielumgebung
 
-Der Jenkins läuft in einer Virtuellen Maschine (VM) von **Virtual Box**. Die Zielumgebung liegt in einer weiteren Virtual Box VM. Beide VMs werden initial über **Vagrant** gestartet. Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen Prozesse der manuellen Installation und Konfiguration und setzt auf das CLI bzw. die API von VirtualBox auf. VirtualBox ist dabei der Virtual Machine Provider für Vagrant.
-Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
-Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.  
-Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und  verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
+Die Zielumgebung liegt in einer weiteren VirtualBox VM. Auch diese VM wird initial über Vagrant gestartet und provisioniert. 
+
 Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen NGINX Containern. 
 
 ### Monitoring
@@ -39,7 +37,17 @@ Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung 
 
 ## Deployment Ablauf 
 
+### GitHub
 Für das Bereitstellen in der Entwicklungsumgebung wird der *development*-Branch und für das Bereitstellen in der Produktionsumgebung der *master*-Branch verwendet.
+
+### Jenkins
+Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
+Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt. (Änderungen vorbehalten) Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- und Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. Bei einem erfolgreichen Durchlauf der jeweiligen Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
+
+### Umgebungen
+Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
+Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.  
+Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und  verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
