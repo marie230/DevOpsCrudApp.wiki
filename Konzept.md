@@ -8,6 +8,8 @@ Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendun
 draw.io svg der Struktur der Anwendung
 Architektur der gesamten Infrastruktur
 
+Insgesamt werden 4 VirtualBox VMs verwendet. Da der verwendete PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde bereits getestet.
+
 ## Komponenten
 
 ### Anwendung
@@ -28,12 +30,11 @@ Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen P
 
 ### Zielumgebung
 
-Die Zielumgebung liegt in einer weiteren **VirtualBox** VM. Auch diese VM wird initial über **Vagrant** gestartet und provisioniert. 
-Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen **Docker** Containern. 
+Die Zielumgebungen, also die Entwicklungs- und Produktions-Umgebung, liegen jeweils in einer eigenen **VirtualBox** VM. Auch diese VMs werden initial über **Vagrant** provisioniert und gestartet. 
 
 ### Monitoring
 Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden. 
-Das Monitoring liegt in derselben VM, in der auch die Zielumgebung liegt und wird ebenfalls über **Docker** Container ausgeführt.
+Das Monitoring liegt in einer weiteren VirtualBox VM.
 
 ## Deployment Ablauf 
 
@@ -46,7 +47,8 @@ Sowohl für den *development*- als auch für den *master*-Branch der Anwendung w
 
 ### Umgebungen
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
-Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB und Docker installiert bzw. konfiguriert.
+Auf der VM der jeweiligen Zielumgebung sind bereits NodeJS, MongoDB, PM2 und NGINX installiert bzw. konfiguriert. **PM2** wird als Prozess Manager verwendet, um das Backend der Anwendung in der jeweiligen Umgebung als Hintergrundprozess laufen zu lassen. Über PM2 kann somit das Express-Backend der Anwendung gestartet und gemanaget werden.
+Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem **NGINX**-Server bedient werden. Daher werden innerhalb eines Serverblocks zwei Standorte erstellt: einer für das Frontend und ein anderer für das Backend. Der erste wird dem absoluten Pfad zum Speicherort der Frontend-Datei zugeordnet. Der zweite erhält einen Proxy-Pass zu dem Port, auf dem das Express-Backend ausgeführt wird und verwendet für den Backend-Standort einen umgekehrten Proxy, damit direkt auf den Port 80 (HTTP) zugegriffen werden kann. Da Webbrowser Anfragen standardmäßig an Port 80 weiterleiten und NGINX auf Port 80 läuft, um Anfragen an die NodeJS-Anwendung weiterzuleiten, kann alles wie erwartet funktionieren.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
@@ -56,5 +58,6 @@ Auf der VM der Zielumgebung sind bereits NodeJS, MongoDB und Docker installiert 
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
 * **Virtual Box**: Virtual Box VMs sind bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Vagrant**: Auch Vagrant ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **Docker**: Docker ist bereits aus den Modulen Software Engineering und Enterprise Data Management im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
+* **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können damit Prozesse im Hintergrund ablaufen.
+* **NGINX**: Auch NGINX ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Prometheus & Grafana**: Prometheus & Grafana können Metriken und  zeitbasierte Daten sowie die Performance der Umgebungen optimal darstellen, daher erweist sich dieses Tool für als Monitoring als geeignet.
