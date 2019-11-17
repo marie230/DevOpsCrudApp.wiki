@@ -28,12 +28,12 @@ Vagrant vereinfacht und automatisiert als VM‐Management System die komplexen P
 
 ### Zielumgebung
 
-Die Zielumgebung liegt in einer weiteren **VirtualBox** VM. Auch diese VM wird initial über Vagrant gestartet und provisioniert. 
+Die Zielumgebung liegt in einer weiteren **VirtualBox** VM. Auch diese VM wird initial über **Vagrant** gestartet und provisioniert. 
 Die Entwicklungs- und Produktions-Umgebungen laufen jeweils in verschiedenen **Docker** Containern. 
 
 ### Monitoring
 Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden. 
-Das Monitoring liegt in derselben VM, in der auch die Zielumgebung liegt und wird ebenfalls über einen Docker Container ausgeführt.
+Das Monitoring liegt in derselben VM, in der auch die Zielumgebung liegt und wird ebenfalls über **Docker** Container ausgeführt.
 
 ## Deployment Ablauf 
 
