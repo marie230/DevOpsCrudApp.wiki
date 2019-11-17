@@ -43,7 +43,7 @@ Das Monitoring liegt in einer weiteren VirtualBox VM.
 
 ### Setup
 Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können.  
-Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben und und anschließend in einem Branch mit dem Befehl *npm install* die benötigten Abhängigkeiten installieren.
+Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben und und anschließend in einem Branch mit dem Befehl *npm install* die benötigten Abhängigkeiten installieren.  
 Die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung werden initial über Vagrant gestartet. 
 
 ### 1. Änderungen über GitHub in die Entwicklungs- oder Produktionsumgebung pushen
