@@ -44,22 +44,20 @@ Das Monitoring liegt in einer weiteren VirtualBox VM.
 ### Setup
 Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können.  
 Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben und und anschließend in einem Branch mit dem Befehl *npm install* die benötigten Abhängigkeiten installieren.
+Die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung werden initial über Vagrant gestartet. 
 
-### 1. Starten der VMs 
-Im ersten Schritt werden die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung initial über Vagrant gestartet. 
-
-### 2. Änderungen über GitHub in die Entwicklungs- oder Produktionsumgebung pushen
+### 1. Änderungen über GitHub in die Entwicklungs- oder Produktionsumgebung pushen
 Wird der Source Code verändert, kann dieser für das Bereitstellen in der Entwicklungsumgebung in den *development*-Branch und für das Bereitstellen in der Produktionsumgebung in den *master*-Branch gepusht werden.  
 
-### 3. Build & Test über Jenkins
+### 2. Build & Test über Jenkins
 Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
 Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt.  Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- oder Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
 
-### 4. Deployment über Ansible
+### 3. Deployment über Ansible
 Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
 
-### 5. Monitoring mit Prometheus und Grafana
+### 4. Monitoring mit Prometheus und Grafana
 Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus-Alertmanager an den Benutzer versendet.
 
 ## Gründe für die Technologiewahl
