@@ -6,4 +6,4 @@ Diese App wird für die Semesteraufgabe des Moduls DevOps im Masterstudiengang M
 
 ## Inhaltsverzeichnis
 
-1. [Konzept](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept)
+1. [Konzept](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept1)
