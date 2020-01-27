@@ -1,7 +1,7 @@
 # Konzept der Semesteraufgabe
 
 Im Folgenden wird das Konzept für die Semesteraufgabe des Moduls DevOps im Masterstudiengang Medieninformatik an der Beuth Hochschule für Technik Berlin erläutert. 
-Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendung zu demonstrieren. Dies wird über 4 virtuelle Maschinen (VMs), die auf dem Hostsystem ausgeführt werden, realisiert. Alle 4 VMs laufen mit dem Betriebssystem Linux Ubuntu 18.04 LTS. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 4 VMs gleichzeitig laufen. Dies wurde im Vorfeld getestet.  
+Das Ziel der Aufgabe soll es sein, den gesamten Deploymentprozess einer Anwendung zu demonstrieren. Dies wird über 3 virtuelle Maschinen (VMs), die auf dem Hostsystem ausgeführt werden, realisiert. Alle 3 VMs laufen mit dem Betriebssystem Linux Ubuntu 18.04 LTS. Da der lokale Enwicklungs-PC mit ausreichender Prozessor- und RAM-Leistung ausgestattet ist, können alle 3 VMs gleichzeitig flüssig laufen. Ursprünglich sollte das Monitoring in einer separaten, 4. VM laufen. Da der verwendete Host-PC jedoch nicht 4 VMs gleichzeitig flüssig laufen lassen konnte, wurden letztendlich 3 VMs verwendet.
 Nachfolgend werden die Aufgaben der VMs sowie die Technologien, die für den Prozess benötigt werden, beschrieben.
 
 ## Struktur Übersicht
@@ -40,28 +40,28 @@ Das Angular-Frontend und Express-Backend sollen an verschiedenen Orten in einem 
 
 ### Monitoring
 Für das Monitoring wird **Prometheus** mit **Grafana** für die Visualisierung verwendet. Über das Express-Backend können damit Daten durch die Metriken von Prometheus über die Zeit überwacht werden, welche in Grafana entsprechend visualisiert werden. Über den Packagemanager npm von NodeJS können die für erforderlichen Abhängigkeiten leicht in die MEAN-Anwendung integriert werden.  
-Das Monitoring liegt in einer weiteren VirtualBox VM.
+Das Monitoring liegt lokal in in der selben VM wie das CI/CD System vor und wird dadurch, wie oben beschrieben, initial über Vagrant gestartet.
 
 ## Deployment Ablauf 
 
 ### Setup
-Es sollte sichergestellt werden, dass Git, NodeJS und Vagrant auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können.  
+Es sollte sichergestellt werden, dass Git, NodeJS, Vagrant, Ansible (für Nicht-Windows-Systeme) sowie Virtual Box auf dem verwendeten PC installiert sind, damit alle Prozesse fehlerfrei ablaufen können. Für Windows-Systeme sollte das Vagrant-Plugin *vagrant-guest_ansible* installiert sein. 
 Zudem sollte der Benutzer das GitHub Repository der Anwendung geklont haben und anschließend in einem Branch mit dem Befehl *npm install* die benötigten Abhängigkeiten installieren.  
-Die Virtual Box VMs für Jenkins, Monitoring sowie die Entwicklungs- und Produktionsumgebung werden initial über Vagrant gestartet. 
+Die Virtual Box VMs für Jenkins und Monitoring sowie die Entwicklungs- und Produktionsumgebung werden initial über Vagrant gestartet. 
 
 ### 1. Änderungen über GitHub in die Entwicklungs- oder Produktionsumgebung pushen
 Wird der Source Code verändert, kann dieser für das Bereitstellen in der Entwicklungsumgebung in den *development*-Branch und für das Bereitstellen in der Produktionsumgebung in den *master*-Branch gepusht werden.  
 
 ### 2. Build & Test über Jenkins
 Sobald eine Änderung im GitHub Repository der Anwendung auftritt, wird diese von Jenkins über ein regelmäßiges Polling zu ebendiesem erkannt. Über das in der gehosteten Anwendung enthaltene Jenkinsfile kann der Automatisierungsprozess mit einer Pipeline gestartet werden.  
-Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zip*, *Deploy* und *Done* ausgeführt.  Einige dieser Stages sind mit Bedingungen verbunden, um das Bereitstellen der Anwendung in der Produktions- oder Entwicklungs- Umgebung zu ermöglichen. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
+Sowohl für den *development*- als auch für den *master*-Branch der Anwendung wird jeweils eine Pipeline erschaffen. In der entsprechenden Pipeline werden die voraussichtlich die Stages *Checkout*, *Install*, *TSLint*, *Test*, *Build*, *Make Zips* und *Deploy* ausgeführt. Ist eine Stage nicht erfolgreich abgeschlossen worden, kann kein Deployment in eine der Zielumgebungen stattfinden. 
 
 ### 3. Deployment über Ansible
 Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwendung in einem Zip-Archiv zusammengepackt und mithilfe von **Ansible** in der entsprechenden Zielumgebung bereitgestellt.
 Über das in der Jenkins-Pipeline ausgeführte **Ansible Playbook**, welches sich ebenfalls im Git Repository der Anwendung befindet, verbindet sich Ansible per SSH mit der definierten Zielumgebung (Entwicklung oder Produktion) und konfiguriert diese. Dabei wird u.a. das über Jenkins erstellte Archiv zur Zielumgebung an die dafür definierte Stelle transferiert. Danach wird der bisherige Prozess beendet und der transferierte Code entpackt und ausgeführt.  
 
 ### 4. Monitoring mit Prometheus und Grafana
-Da nun in zu mindestens einer Zielumgebung die MEAN-Anwendung bereitgestellt und gestartet wurde, können über Prometheus zeit-basierte Daten über die Anwendung gesammelt und visualisiert in Grafana dargestellt werden. Sollte die Anwendung nicht mehr erreichbar sein, wird eine E-Mail über den Prometheus-Alertmanager an den Benutzer versendet.
+Über Prometheus werden bereits ab dem Schritt "Setup" zeit-basierte Daten über die Anwendung gesammelt und visualisiert über ein Grafana-Dashboard dargestellt.
 
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
