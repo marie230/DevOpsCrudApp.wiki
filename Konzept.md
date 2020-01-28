@@ -10,7 +10,7 @@ In der folgenden Abbildung ist die Struktur des Ablaufs des Deploymentprozesses 
 Der genaue Ablauf ist im Abschnitt [Deployment Ablauf](https://github.com/marie230/DevOpsCrudApp/wiki/Konzept#deployment-ablauf) nochmal im Detail beschrieben.
 
 <br>
-[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf2.jpg|alt=Struktur&Ablauf]]
+[[https://github.com/marie230/DevOpsCrudApp/wiki/img/Struktur&Ablauf_new.png|alt=Struktur&Ablauf]]
 
 ## Komponenten
 
@@ -63,6 +63,9 @@ Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwen
 ### 4. Monitoring mit Prometheus und Grafana
 Über Prometheus werden bereits ab dem Schritt "Setup" zeit-basierte Daten über die Anwendung gesammelt und visualisiert über ein Grafana-Dashboard dargestellt.
 
+### Load Balancing
+Da das Backend PM2 als Prozessmanager verwendet, wird zum Load Balancing der [Cluster Mode](https://pm2.io/docs/runtime/guide/load-balancing/) von PM2 verwendet. Dieser ermöglicht eine horizontale Skalierung und lässt die Applikation mit 2 Instanzen auf jeder Zielumgebung laufen.
+
 ## Gründe für die Technologiewahl
 * **Zielumgebungen über VMs statt Server:** Da das Hosten auf Servern mit Kosten oder der Angabe von Kreditkarten verbunden war, wurde sich für die Variante mit VMs entschieden.
 * **MEAN-Anwendung:** Da sowohl in der Arbeit als Werkstudentin im Frontend Bereich als auch in der Universität bereits viel Erfahrung mit Angular gesammelt wurde, fiel die Entscheidung auf dieses Framework. Da auch bereits mit dem MEAN-Stack erfolgreich gearbeitet wurde, erwies sich diese Form der Anwendung ebenfalls als geeignet.
@@ -71,6 +74,6 @@ Bei einem erfolgreichen Durchlauf der jeweiligen Jenkins Pipeline wird die Anwen
 * **Ansible**: Ansible ist durch die DevOps Vorlesung bekannt. Die Technologie ist durch die einfache Konfiguration besonders nützlich für die Umsetzung mit VMs als Zielumgebung.
 * **Virtual Box**: Virtual Box VMs sind bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Vagrant**: Auch Vagrant ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
-* **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 bestens zum Starten und Managen von diesem. Zudem können durch PM2 die relevanten Prozesse im Hintergrund ablaufen.
+* **PM2**: Da für das Backend Express verwendet wird, eignet sich PM2 als Prozessmanager bestens zum Starten und Managen von diesem. Zudem können durch PM2 die relevanten Prozesse im Hintergrund ablaufen. Wie bereits oben dargestellt, wird auch der Load Balancer von PM2 für eine horizontale Skalierung und Redundanz verwendet.
 * **NGINX**: Auch NGINX ist bereits aus dem Modul Software Engineering im Masterstudium bekannt, daher kann auch hier mit einer bekannten Technologie gearbeitet und das Wissen zu dieser vertieft werden.
 * **Prometheus & Grafana**: Über Prometheus & Grafana können Metriken und  zeit-basierte Daten sowie die Performance der Umgebungen optimal dargestellt werden, daher erweist sich dieses Tool für das Monitoring als geeignet.
